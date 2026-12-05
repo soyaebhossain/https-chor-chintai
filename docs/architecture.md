@@ -34,7 +34,7 @@ Every transition writes an `audit_logs` row.
 
 ## Evidence
 
-PDF/JPG/PNG/WEBP only, detected from file bytes; 5 files, 5MB each, 10MB total. Stored in the `evidence` table (bytea) and served only to signed-in moderators with `no-store` and a sandboxing CSP.
+PDF/JPG/PNG/WEBP only, detected from file bytes; up to 5 files, 4MB in total (Vercel caps request bodies at 4.5MB). Stored in the `evidence` table (bytea) and served only to signed-in moderators with `no-store` and a sandboxing CSP.
 
 ## When to grow
 

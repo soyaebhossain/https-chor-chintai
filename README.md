@@ -35,7 +35,7 @@ Migration (`drizzle/`) প্রথম ডেটাবেজ ব্যবহা�
 
 প্রয়োজনীয় env (বিস্তারিত `.env.example`-এ):
 
-- `DATABASE_URL` — PostgreSQL কানেকশন
+- `DATABASE_URL` — PostgreSQL কানেকশন। Vercel-এর Neon ইন্টিগ্রেশন যুক্ত থাকলে তার `NEON_DATABASE_URL` (বা `POSTGRES_URL`) নিজে থেকেই ব্যবহার হয়।
 - `IDENTIFIER_HMAC_SECRET`, `FIELD_ENCRYPTION_KEY`, `SESSION_SECRET` — প্রতিটি `openssl rand -hex 32`। **লঞ্চের পর প্রথম দুটি বদলাবেন না**, বদলালে পুরনো রিপোর্ট আর খোঁজা বা পড়া যাবে না।
 - `ADMIN_PASSWORD` — যাচাইকারী কনসোলের পাসওয়ার্ড (১২+ অক্ষর)
 - `NEXT_PUBLIC_SITE_URL` — যেমন `https://chorchintai.com`

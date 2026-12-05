@@ -6,12 +6,14 @@ import { ArrowRight, CheckCircle2, LoaderCircle, UploadCloud } from "lucide-reac
 import { submitReportAction, type ReportState } from "@/app/actions";
 import { categoryLabels, incidentLabels } from "@/lib/labels";
 import { categories, incidentTypes } from "@/db/schema";
+import { MAX_FILES, MAX_TOTAL_BYTES } from "@/lib/validation";
 
 const input = "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 aria-[invalid=true]:border-red-400";
 
 export default function ReportForm() {
   const [state, action, pending] = useActionState<ReportState, FormData>(submitReportAction, null);
   const [fileNames, setFileNames] = useState<string[]>([]);
+  const [fileError, setFileError] = useState<string | null>(null);
 
   if (state?.ok) return <Success trackingId={state.trackingId} />;
 
@@ -74,11 +76,23 @@ export default function ReportForm() {
           <label htmlFor="evidence" className="grid cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50 p-8 text-center focus-within:ring-4 focus-within:ring-emerald-100">
             <UploadCloud className="size-8 text-emerald-700" aria-hidden />
             <span className="mt-2 text-sm font-bold text-emerald-900">রসিদ, বক্স, জিডি কপি বা মালিকানার প্রমাণ</span>
-            <span className="mt-1 text-xs text-slate-500">PDF, JPG, PNG বা WEBP · প্রতিটি সর্বোচ্চ 5MB · সর্বোচ্চ ৫টি</span>
+            <span className="mt-1 text-xs text-slate-500">PDF, JPG, PNG বা WEBP · সব মিলিয়ে সর্বোচ্চ 4MB · সর্বোচ্চ ৫টি। মোবাইলের ছবি বড় হলে স্ক্রিনশট দিন।</span>
             {fileNames.length ? <span className="mt-3 text-xs font-bold text-emerald-800">{fileNames.join(", ")}</span> : null}
-            <input id="evidence" name="evidence" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setFileNames([...(e.target.files ?? [])].map((f) => f.name))} />
+            <input id="evidence" name="evidence" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => {
+              const files = [...(e.target.files ?? [])];
+              const tooMany = files.length > MAX_FILES;
+              const tooBig = files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL_BYTES;
+              if (tooMany || tooBig) {
+                e.target.value = "";
+                setFileNames([]);
+                setFileError(tooMany ? `সর্বোচ্চ ${MAX_FILES}টি ফাইল দেওয়া যাবে।` : "ফাইলগুলো মিলিয়ে 4MB-এর বেশি। ছোট ছবি বা স্ক্রিনশট দিন।");
+                return;
+              }
+              setFileError(null);
+              setFileNames(files.map((f) => f.name));
+            }} />
           </label>
-          {errors.evidence ? <p className="mt-1.5 text-sm font-bold text-red-700">{errors.evidence}</p> : <p className="mt-1.5 text-xs text-slate-500">জিডি নম্বর অথবা অন্তত একটি প্রমাণ দরকার। ফাইলগুলো শুধু যাচাইকারী দেখতে পান।</p>}
+          {fileError || errors.evidence ? <p className="mt-1.5 text-sm font-bold text-red-700">{fileError ?? errors.evidence}</p> : <p className="mt-1.5 text-xs text-slate-500">জিডি নম্বর অথবা অন্তত একটি প্রমাণ দরকার। ফাইলগুলো শুধু যাচাইকারী দেখতে পান।</p>}
         </div>
         <Field errors={errors} name="phone" label="আপনার মোবাইল নম্বর" hint="কখনো প্রকাশ করা হয় না। অন্য ফোন থেকে রিপোর্ট দেখতে ও যাচাইকারীর যোগাযোগের জন্য লাগবে।">
           <input {...a11y("phone")} type="tel" inputMode="tel" autoComplete="tel" defaultValue={values.phone} className={input} placeholder="01XXXXXXXXX" required />

@@ -44,11 +44,11 @@ export async function submitReportAction(_prev: ReportState, form: FormData): Pr
   const uploads = form.getAll("evidence").filter((f): f is File => f instanceof File && f.size > 0);
   const files: EvidenceFile[] = [];
   if (uploads.length > MAX_FILES) fieldErrors.evidence = `সর্বোচ্চ ${MAX_FILES}টি ফাইল দেওয়া যাবে।`;
-  else if (uploads.reduce((n, f) => n + f.size, 0) > MAX_TOTAL_BYTES) fieldErrors.evidence = "সব ফাইল মিলিয়ে সর্বোচ্চ 10MB।";
+  else if (uploads.reduce((n, f) => n + f.size, 0) > MAX_TOTAL_BYTES) fieldErrors.evidence = "সব ফাইল মিলিয়ে সর্বোচ্চ 4MB।";
   else {
     for (const file of uploads) {
       if (file.size > MAX_FILE_BYTES) {
-        fieldErrors.evidence = `"${file.name}" 5MB-এর বেশি।`;
+        fieldErrors.evidence = `"${file.name}" 4MB-এর বেশি।`;
         break;
       }
       const data = Buffer.from(await file.arrayBuffer());

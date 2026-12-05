@@ -34,8 +34,9 @@ export const reportInput = z.object({
 export type ReportInput = z.infer<typeof reportInput>;
 
 export const MAX_FILES = 5;
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;
-export const MAX_TOTAL_BYTES = 10 * 1024 * 1024;
+// Vercel functions accept request bodies up to 4.5MB, so all evidence must fit in 4MB.
+export const MAX_FILE_BYTES = 4 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 
 /** Detect the real file type from its first bytes; the browser-sent type can't be trusted. */
 export function sniffMime(bytes: Uint8Array): "application/pdf" | "image/jpeg" | "image/png" | "image/webp" | null {

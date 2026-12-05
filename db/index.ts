@@ -30,7 +30,8 @@ async function connect(): Promise<Db> {
     const { default: postgres } = await import("postgres");
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-    const db = drizzle(postgres(DATABASE_URL, { max: 10 }), { schema });
+    // prepare:false keeps this working through Neon's/PgBouncer's pooled endpoint.
+    const db = drizzle(postgres(DATABASE_URL, { max: process.env.VERCEL ? 3 : 10, prepare: false }), { schema });
     await migrate(db, { migrationsFolder });
     return db as unknown as Db;
   }

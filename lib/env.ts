@@ -28,6 +28,9 @@ export function env(): Env {
     raw.FIELD_ENCRYPTION_KEY ||= stableDevSecret("enc");
     raw.SESSION_SECRET ||= devSecret();
   }
+  // Vercel's Neon integration names the variable NEON_DATABASE_URL (or POSTGRES_URL);
+  // prefer it so a leftover DATABASE_URL placeholder can't shadow the real database.
+  raw.DATABASE_URL = raw.NEON_DATABASE_URL || raw.POSTGRES_URL || raw.DATABASE_URL;
   for (const key of Object.keys(raw)) if (raw[key] === "") delete raw[key];
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {

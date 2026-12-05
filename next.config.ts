@@ -21,8 +21,8 @@ const nextConfig: NextConfig = {
   // Migrations are applied from ./drizzle on first database use; ship them with every route.
   outputFileTracingIncludes: { "/**": ["./drizzle/**/*"] },
   experimental: {
-    // Evidence uploads go through server actions: 5 files × 5MB, 10MB total.
-    serverActions: { bodySizeLimit: "11mb" },
+    // Evidence uploads go through server actions: up to 4MB in total (Vercel caps bodies at 4.5MB).
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
   async headers() {
     return [
